@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "531341301528",
+    "project_id": "room-wangi-ab2b4",
+    "storage_bucket": "room-wangi-ab2b4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:531341301528:android:b38e5f409bb638f6a2b06d",
+        "android_client_info": {
+          "package_name": "id.allonline.prematch"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDAx2TQGbBbv0Tuf8lmzl8NOY8H2xm0qOY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

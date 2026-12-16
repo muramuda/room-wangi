@@ -1,0 +1,4 @@
+Taruh berkas google-services.json (unduh dari Firebase Console > Project settings >
+Your apps > Android, package name: id.allonline.prematch) di folder ini (android-app/app/),
+sejajar dengan build.gradle.kts. Lalu sync Gradle dan Run ulang.
+Tanpa berkas itu, aplikasi berjalan di mode lokal/demo.

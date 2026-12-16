@@ -1,0 +1,73 @@
+rules_version = '2';
+
+// ATURAN DASAR UNTUK PENGUJIAN.
+// Data dipisah per "kode sinkron" (syncSpaces/{kode}). Siapa pun yang tahu kodenya bisa
+// membaca/menulis ruang itu, jadi pakai kode acak yang panjang dan jangan simpan data pribadi.
+// Untuk produksi, tambahkan Firebase Authentication dan batasi dengan request.auth.uid.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function validCode(code) {
+      return code.matches('^[a-z0-9_-]{6,40}$');
+    }
+
+    function text(v, maxLen) {
+      return v is string && v.size() > 0 && v.size() <= maxLen;
+    }
+
+    function validOpponent(d) {
+      return d.keys().hasAll(['name', 'gameTitle', 'onlineGenre', 'isBot', 'level',
+                              'skillScore', 'isNewPlayer', 'tier', 'createdAt'])
+        && text(d.name, 40)
+        && text(d.gameTitle, 40)
+        && text(d.onlineGenre, 40)
+        && d.isBot is bool
+        && d.isNewPlayer is bool
+        && d.level is int && d.level >= 1 && d.level <= 100
+        && d.skillScore is int && d.skillScore >= 1 && d.skillScore <= 100
+        && d.tier in ['Warrior', 'Elite', 'Master', 'Grandmaster', 'Epic+']
+        && d.get('notes', '') is string && d.get('notes', '').size() <= 200
+        && d.createdAt is number;
+    }
+
+    function validProfile(d) {
+      return d.keys().hasOnly(['playerLevel', 'playerSkillScore', 'preMatchActive',
+                               'lockedId', 'updatedAt'])
+        && d.get('playerLevel', 1) is int
+        && d.get('playerLevel', 1) >= 1 && d.get('playerLevel', 1) <= 100
+        && d.get('playerSkillScore', 1) is int
+        && d.get('playerSkillScore', 1) >= 1 && d.get('playerSkillScore', 1) <= 100
+        && d.get('preMatchActive', false) is bool
+        && (d.get('lockedId', null) == null || d.get('lockedId', null) is string);
+    }
+
+    function validMatch(d) {
+      return d.keys().hasOnly(['opponentId', 'opponentName', 'gameTitle', 'result',
+                               'notes', 'createdAt'])
+        && text(d.opponentId, 100)
+        && text(d.opponentName, 40)
+        && text(d.gameTitle, 40)
+        && d.result in ['Menang', 'Kalah']
+        && d.get('notes', '') is string && d.get('notes', '').size() <= 200
+        && d.createdAt is number;
+    }
+
+    match /syncSpaces/{code}/opponents/{id} {
+      allow read: if validCode(code);
+      allow create, update: if validCode(code) && validOpponent(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /syncSpaces/{code}/meta/profile {
+      allow read: if validCode(code);
+      allow create, update: if validCode(code) && validProfile(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /syncSpaces/{code}/matches/{id} {
+      allow read: if validCode(code);
+      allow create: if validCode(code) && validMatch(request.resource.data);
+      allow update, delete: if false;
+    }
+  }
+}
