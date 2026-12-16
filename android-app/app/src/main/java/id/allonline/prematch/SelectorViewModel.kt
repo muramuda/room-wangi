@@ -42,12 +42,15 @@ fun filterOpponents(s: SelectorState): List<Opponent> =
             (s.tierFilter.isEmpty() || it.tier in s.tierFilter)
     }.sortedWith(compareByDescending<Opponent> { it.isBot }.thenBy { it.skillScore })
 
+// Harus sama dengan DEFAULT_SYNC_CODE di web-netlify/js/firebaseConfig.js
+const val DEFAULT_SYNC_CODE = "pm-zbezwjkmtu9vqv"
+
 class SelectorViewModel(app: Application) : AndroidViewModel(app) {
 
     private val prefs = app.getSharedPreferences("prematch", Context.MODE_PRIVATE)
     private val codeRegex = Regex("^[a-z0-9_-]{6,40}$")
 
-    var state by mutableStateOf(SelectorState(syncCode = prefs.getString("syncCode", "") ?: ""))
+    var state by mutableStateOf(SelectorState(syncCode = prefs.getString("syncCode", "").orEmpty().ifBlank { DEFAULT_SYNC_CODE }))
         private set
 
     private var repo: PreMatchRepository = LocalRepository()
@@ -70,7 +73,7 @@ class SelectorViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Hubungkan ke Firestore dengan kode sinkron; kosong atau tanpa konfigurasi = mode lokal. */
     fun connect(raw: String) {
-        val code = raw.trim().lowercase().replace(Regex("[^a-z0-9_-]"), "")
+        val code = raw.trim().lowercase().replace(Regex("[^a-z0-9_-]"), "").ifEmpty { DEFAULT_SYNC_CODE }
         if (code.isNotEmpty() && !codeRegex.matches(code)) {
             msg("Kode sinkron 6-40 karakter: huruf kecil, angka, - atau _")
             return
@@ -82,8 +85,7 @@ class SelectorViewModel(app: Application) : AndroidViewModel(app) {
         repo = if (cloud) FirestoreRepository(code) { msg(it) } else LocalRepository()
         val note = when {
             cloud -> "Tersinkron ke Firebase dengan kode \"$code\". Pakai kode yang sama di web."
-            code.isEmpty() -> "Mode lokal: isi kode sinkron untuk memakai cloud."
-            else -> "Mode demo: google-services.json belum dipasang, data hanya di memori."
+            else -> "Gagal: google-services.json belum dipasang di android-app/app/, cloud tidak aktif."
         }
         update {
             copy(syncCode = code, cloud = cloud, syncNote = note, opponents = emptyList(), matches = emptyList())

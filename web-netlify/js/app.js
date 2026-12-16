@@ -2,6 +2,7 @@ import {
   ALL_GAMES, GENRES, TIERS, COMPARE_LABEL, compare, tierForSkill, filterOpponents, pickBest
 } from "./models.js";
 import { createStore, normalizeCode, isValidCode, DEFAULT_PROFILE } from "./store.js";
+import { DEFAULT_SYNC_CODE } from "./firebaseConfig.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) =>
@@ -112,10 +113,11 @@ function render() { renderControls(); renderStatus(); renderChips(); renderList(
 
 /* ---------- aksi ---------- */
 async function connect(raw) {
-  const code = normalizeCode(raw);
+  const code = normalizeCode(raw) || DEFAULT_SYNC_CODE;
   if (code && !isValidCode(code)) { toast("Kode sinkron 6-40 karakter: huruf kecil, angka, - atau _"); return; }
   state.unsubs.forEach((u) => u());
   state.unsubs = [];
+  state.opponents = []; state.matches = []; render(); renderHistory();
   $("syncInfo").textContent = "Menghubungkan...";
   state.store = await createStore(code, (e) => toast("Firestore: " + e.message));
   try { localStorage.setItem(SYNC_KEY, code); } catch { /* abaikan */ }
@@ -126,7 +128,7 @@ async function connect(raw) {
     state.store.onMatches((m) => { state.matches = m; renderHistory(); })
   ];
   const cloud = state.store.mode === "cloud";
-  $("modeBadge").textContent = cloud ? "Cloud tersinkron" : "Lokal / demo";
+  $("modeBadge").textContent = cloud ? "Cloud tersinkron" : "Gagal terhubung";
   $("modeBadge").className = "badge " + (cloud ? "cloud" : "local");
   $("syncInfo").textContent = state.store.note;
 }

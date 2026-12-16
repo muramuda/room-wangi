@@ -14,3 +14,8 @@ export function isFirebaseConfigured() {
     (v) => typeof v === "string" && v.length > 0 && !v.includes("ISI_")
   );
 }
+
+// Kode sinkron tetap: web dan Android otomatis memakai kode ini, jadi tidak perlu mengetik apa pun.
+// Siapa pun yang tahu kode ini bisa melihat dan mengubah data Anda; ganti bila bocor
+// (ubah di sini dan di SelectorViewModel.kt, nilainya harus sama).
+export const DEFAULT_SYNC_CODE = "pm-zbezwjkmtu9vqv";
